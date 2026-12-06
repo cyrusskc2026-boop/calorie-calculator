@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>卡路里計算機 · Calorie Calculator</title>
+<meta name="description" content="輸入年齡、身高、體重與活動量，即時計算每日所需卡路里、BMR、TDEE、BMI 及三大營養素建議，並快速記錄食物熱量。" />
+<link rel="preconnect" href="https://miaoda.feishu.cn" />
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+HK:wght@300;400;500;700&display=swap" />
+<style>
+  :root{
+    --bg:#f6f8f4;
+    --card:#ffffff;
+    --ink:#132a22;
+    --ink-2:#4b635a;
+    --ink-3:#85988f;
+    --line:#e2e9e3;
+    --brand:#0f9d76;
+    --brand-d:#0b7d5e;
+    --brand-l:#e7f6f0;
+    --amber:#ef9b23;
+    --amber-l:#fdf2e2;
+    --rose:#e05c53;
+    --rose-l:#fdeceb;
+    --radius:20px;
+    --shadow:0 1px 2px rgba(19,42,34,.04), 0 12px 32px -18px rgba(19,42,34,.28);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Noto Sans HK","PingFang HK","PingFang TC","Microsoft JhengHei","Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 8% -8%, #dff3ea 0%, transparent 60%),
+      radial-gradient(700px 420px at 100% 0%, #fdf0dc 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.55;
+    padding:0 0 64px;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px;}
+
+  /* ---------- header ---------- */
+  header{padding:44px 0 28px;}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--brand-d);background:var(--brand-l);
+    padding:6px 14px;border-radius:999px;border:1px solid #cfece0;
+  }
+  h1{
+    font-size:clamp(30px,5vw,46px);line-height:1.15;margin:16px 0 10px;
+    letter-spacing:-.02em;font-weight:700;
+  }
+  h1 em{font-style:normal;color:var(--brand);}
+  .lede{color:var(--ink-2);font-size:15px;max-width:620px;margin:0;}
+
+  /* ---------- layout ---------- */
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start;margin-top:28px;}
+  @media (max-width:860px){ .grid{grid-template-columns:1fr;} }
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px;
+  }
+  .card h2{
+    font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);
+    font-weight:500;margin:0 0 18px;display:flex;align-items:center;gap:8px;
+  }
+  .card h2::after{content:"";flex:1;height:1px;background:var(--line);}
+
+  /* ---------- form ---------- */
+  .field{margin-bottom:18px;}
+  .field:last-child{margin-bottom:0;}
+  .label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--ink-2);margin-bottom:8px;}
+  .label b{color:var(--ink);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;}
+
+  input[type=number]{
+    width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;
+    font-size:20px;font-weight:600;font-family:inherit;color:var(--ink);
+    background:#fbfdfb;transition:border-color .18s, box-shadow .18s, background .18s;
+    font-variant-numeric:tabular-nums;appearance:none;
+  }
+  input[type=number]:focus{
+    outline:none;border-color:var(--brand);background:#fff;
+    box-shadow:0 0 0 4px rgba(15,157,118,.12);
+  }
+  .unit{position:relative;}
+  .unit span{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--ink-3);pointer-events:none;}
+
+  .seg{display:flex;gap:6px;background:#f2f6f3;border:1px solid var(--line);border-radius:14px;padding:5px;}
+  .seg button{
+    flex:1;padding:10px 6px;border:0;border-radius:10px;background:transparent;
+    font-family:inherit;font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer;
+    transition:all .18s;
+  }
+  .seg button:hover{color:var(--ink);}
+  .seg button[aria-pressed="true"]{
+    background:#fff;color:var(--brand-d);font-weight:700;
+    box-shadow:0 1px 3px rgba(19,42,34,.1), 0 0 0 1px rgba(15,157,118,.18);
+  }
+
+  select{
+    width:100%;padding:13px 16px;border:1px solid var(--line);border-radius:14px;
+    font-size:14px;font-family:inherit;color:var(--ink);background:#fbfdfb;cursor:pointer;
+    appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234b635a' stroke-width='2.5' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat:no-repeat;background-position:right 16px center;
+  }
+  select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgba(15,157,118,.12);}
+
+  input[type=range]{
+    width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;
+    background:linear-gradient(90deg,var(--brand) 0%,var(--brand) var(--fill,50%),#e6ede8 var(--fill,50%),#e6ede8 100%);
+    outline:none;margin:14px 0 4px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;
+    border:3px solid var(--brand);cursor:pointer;box-shadow:0 2px 6px rgba(19,42,34,.2);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--brand);
+    cursor:pointer;box-shadow:0 2px 6px rgba(19,42,34,.2);
+  }
+
+  /* ---------- results ---------- */
+  .result-hero{
+    background:linear-gradient(150deg,#0f9d76 0%,#0b7d5e 58%,#096b51 100%);
+    color:#fff;border:0;position:relative;overflow:hidden;
+  }
+  .result-hero::before{
+    content:"";position:absolute;width:320px;height:320px;border-radius:50%;
+    right:-120px;top:-140px;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);
+  }
+  .result-hero h2{color:rgba(255,255,255,.7);}
+  .result-hero h2::after{background:rgba(255,255,255,.22);}
+  .big{display:flex;align-items:flex-end;gap:10px;}
+  .big .num{
+    font-size:clamp(48px,9vw,64px);font-weight:700;line-height:.95;letter-spacing:-.03em;
+    font-variant-numeric:tabular-nums;
+  }
+  .big .u{font-size:14px;padding-bottom:10px;color:rgba(255,255,255,.8);}
+  .hero-sub{margin:6px 0 20px;font-size:13.5px;color:rgba(255,255,255,.82);}
+  .hero-sub b{color:#fff;}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;}
+  .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px;}
+  .stat dt{font-size:11.5px;color:rgba(255,255,255,.72);margin:0 0 2px;letter-spacing:.04em;}
+  .stat dd{margin:0;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .stat dd small{font-size:11px;font-weight:400;color:rgba(255,255,255,.7);margin-left:3px;}
+
+  /* BMI */
+  .bmi{margin-top:6px;}
+  .bmi-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .bmi-head .t{font-size:13px;color:var(--ink-2);}
+  .bmi-head .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;}
+  .badge{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;margin-left:8px;}
+  .scale{position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,#8fc9e8 0 17.5%,#57b98a 17.5% 40%,#efb54a 40% 50%,#e05c53 50% 100%);}
+  .marker{
+    position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--ink);
+    box-shadow:0 0 0 2.5px #fff;transition:left .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .scale-legend{position:relative;height:15px;font-size:10.5px;color:var(--ink-3);margin-top:8px;}
+  .scale-legend span{position:absolute;transform:translateX(-50%);white-space:nowrap;}
+
+  /* macros */
+  .macro{margin-bottom:14px;}
+  .macro:last-child{margin-bottom:0;}
+  .macro-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:6px;}
+  .macro-top .n{color:var(--ink-2);}
+  .macro-top .g{font-weight:600;font-variant-numeric:tabular-nums;}
+  .macro-top .g span{font-weight:400;color:var(--ink-3);font-size:11.5px;margin-left:4px;}
+  .bar{height:8px;border-radius:999px;background:#eef3ef;overflow:hidden;}
+  .bar i{display:block;height:100%;border-radius:999px;transition:width .4s cubic-bezier(.2,.8,.2,1);}
+  .p{background:#0f9d76;} .c{background:#ef9b23;} .f{background:#5b8def;}
+
+  /* ---------- food ---------- */
+  .food-section{margin-top:20px;}
+  .food-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:16px;}
+  .food-head h2{margin:0;}
+  .food-total{
+    display:flex;align-items:baseline;gap:8px;background:var(--brand-l);border:1px solid #cfece0;
+    padding:8px 16px;border-radius:14px;
+  }
+  .food-total .v{font-size:24px;font-weight:700;color:var(--brand-d);font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .food-total .l{font-size:12px;color:var(--brand-d);opacity:.75;}
+  .food-total .rest{font-size:12px;color:var(--ink-2);border-left:1px solid #cfece0;padding-left:10px;margin-left:2px;}
+
+  .search{
+    width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:14px;font-family:inherit;
+    font-size:14px;background:#fbfdfb;color:var(--ink);
+  }
+  .search:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgba(15,157,118,.12);}
+
+  .foods{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;}
+  .food{
+    display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);
+    border-radius:13px;background:#fcfefc;transition:border-color .15s, background .15s;
+  }
+  .food:hover{border-color:#c9e4d8;background:#fff;}
+  .food .e{font-size:19px;line-height:1;width:22px;text-align:center;flex:none;}
+  .food .meta{flex:1;min-width:0;}
+  .food .nm{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .food .kc{font-size:11.5px;color:var(--ink-3);}
+  .food .qty{display:flex;align-items:center;gap:2px;flex:none;}
+  .food .qty button{
+    width:24px;height:24px;border-radius:8px;border:1px solid var(--line);background:#fff;
+    color:var(--ink-2);font-size:14px;line-height:1;cursor:pointer;font-family:inherit;
+    display:grid;place-items:center;transition:all .15s;
+  }
+  .food .qty button:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-l);}
+  .food .qty .n{min-width:18px;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;}
+  .food .qty .n.zero{color:#c3d2ca;font-weight:400;}
+
+  .foot{margin-top:26px;font-size:12px;color:var(--ink-3);line-height:1.7;}
+  .foot b{color:var(--ink-2);font-weight:600;}
+  .reset{
+    margin-top:14px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:#fff;
+    font-family:inherit;font-size:13px;color:var(--ink-2);cursor:pointer;transition:all .15s;
+  }
+  .reset:hover{border-color:var(--rose);color:var(--rose);background:var(--rose-l);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Calorie Calculator</div>
+    <h1>你每日應該食<em>幾多卡路里</em>？</h1>
+    <p class="lede">用 Mifflin-St Jeor 公式計出你的基礎代謝（BMR）與每日總消耗（TDEE），再按目標推算熱量與三大營養素，順手記低今日食咗啲乜。</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- ===== 左：輸入 ===== -->
+    <section class="card">
+      <h2>你的資料</h2>
+
+      <div class="field">
+        <div class="label"><span>性別</span></div>
+        <div class="seg" id="sexSeg">
+          <button type="button" data-sex="male" aria-pressed="true">男</button>
+          <button type="button" data-sex="female" aria-pressed="false">女</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label"><span>年齡</span><b id="ageOut">28 歲</b></div>
+        <input type="range" id="age" min="15" max="90" step="1" value="28" />
+      </div>
+
+      <div class="field">
+        <div class="label"><span>身高</span></div>
+        <div class="unit">
+          <input type="number" id="height" value="170" min="120" max="220" step="1" inputmode="decimal" />
+          <span>cm</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label"><span>體重</span></div>
+        <div class="unit">
+          <input type="number" id="weight" value="65" min="30" max="250" step="0.1" inputmode="decimal" />
+          <span>kg</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label"><span>日常活動量</span></div>
+        <select id="activity">
+          <option value="1.2">久坐 · 幾乎不運動（辦公室）</option>
+          <option value="1.375" selected>輕度 · 每週運動 1–3 次</option>
+          <option value="1.55">中度 · 每週運動 3–5 次</option>
+          <option value="1.725">高度 · 每週運動 6–7 次</option>
+          <option value="1.9">極高 · 體力勞動／每日兩練</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <div class="label"><span>目標</span></div>
+        <div class="seg" id="goalSeg">
+          <button type="button" data-goal="-0.18" aria-pressed="false">減脂</button>
+          <button type="button" data-goal="0" aria-pressed="true">維持</button>
+          <button type="button" data-goal="0.12" aria-pressed="false">增肌</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 右：結果 ===== -->
+    <div style="display:grid;gap:20px;">
+
+      <section class="card result-hero">
+        <h2>每日建議攝取</h2>
+        <div class="big">
+          <span class="num" id="target">—</span>
+          <span class="u">kcal / 日</span>
+        </div>
+        <p class="hero-sub" id="goalNote">維持目前體重所需熱量</p>
+
+        <dl class="stats">
+          <div class="stat"><dt>BMR 基礎代謝</dt><dd><span id="bmr">—</span><small>kcal</small></dd></div>
+          <div class="stat"><dt>TDEE 每日總消耗</dt><dd><span id="tdee">—</span><small>kcal</small></dd></div>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2>身體質量指數</h2>
+        <div class="bmi">
+          <div class="bmi-head">
+            <span class="t">BMI（亞洲標準）</span>
+            <span><span class="v" id="bmiVal">—</span><span class="badge" id="bmiTag">—</span></span>
+          </div>
+          <div class="scale"><div class="marker" id="bmiMarker" style="left:50%"></div></div>
+          <div class="scale-legend">
+            <span style="left:17.5%">18.5</span><span style="left:40%">23</span><span style="left:50%">25</span><span style="left:75%">30</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>三大營養素</h2>
+        <div class="macro">
+          <div class="macro-top"><span class="n">蛋白質</span><span class="g"><span id="pG">—</span> g<span id="pPct"></span></span></div>
+          <div class="bar"><i class="p" id="pBar" style="width:0"></i></div>
+        </div>
+        <div class="macro">
+          <div class="macro-top"><span class="n">碳水化合物</span><span class="g"><span id="cG">—</span> g<span id="cPct"></span></span></div>
+          <div class="bar"><i class="c" id="cBar" style="width:0"></i></div>
+        </div>
+        <div class="macro">
+          <div class="macro-top"><span class="n">脂肪</span><span class="g"><span id="fG">—</span> g<span id="fPct"></span></span></div>
+          <div class="bar"><i class="f" id="fBar" style="width:0"></i></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ===== 食物記錄 ===== -->
+  <section class="card food-section">
+    <div class="food-head">
+      <h2>今日食物記錄</h2>
+      <div class="food-total">
+        <span class="v" id="eaten">0</span>
+        <span class="l">kcal 已攝取</span>
+        <span class="rest" id="remain">仲可以食 —</span>
+      </div>
+    </div>
+
+    <input class="search" id="foodSearch" type="search" placeholder="搜尋食物，例如：飯、奶茶、雞蛋…" />
+
+    <div class="foods" id="foods"></div>
+
+    <button class="reset" id="resetBtn" type="button">清除記錄</button>
+
+    <p class="foot">
+      <b>計算方法：</b>BMR 採用 Mifflin-St Jeor 公式；TDEE = BMR × 活動系數。減脂以 TDEE −18%、增肌以 +12% 估算。
+      蛋白質按每公斤體重 1.8 g，脂肪佔總熱量 27%，其餘歸碳水化合物。<br />
+      <b>注意：</b>以上為統計估算值，未考慮體脂率、疾病與藥物影響，食物熱量為常見份量參考值。實際需要請諮詢醫生或註冊營養師。
+    </p>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- state ---------- */
+  var state = { sex: "male", age: 28, height: 170, weight: 65, activity: 1.375, goal: 0 };
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- elements ---------- */
+  var elAge = $("age"), elAgeOut = $("ageOut"),
+      elH = $("height"), elW = $("weight"), elAct = $("activity"),
+      elTarget = $("target"), elBMR = $("bmr"), elTDEE = $("tdee"), elNote = $("goalNote"),
+      elBMI = $("bmiVal"), elTag = $("bmiTag"), elMarker = $("bmiMarker");
+
+  /* ---------- sex / goal segmented ---------- */
+  function bindSeg(root, attr, onPick){
+    root.addEventListener("click", function(e){
+      var btn = e.target.closest("button");
+      if(!btn) return;
+      [].forEach.call(root.querySelectorAll("button"), function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      onPick(btn.getAttribute(attr));
+    });
+  }
+  bindSeg($("sexSeg"), "data-sex", function(v){ state.sex = v; render(); });
+  bindSeg($("goalSeg"), "data-goal", function(v){ state.goal = parseFloat(v); render(); });
+
+  /* ---------- inputs ---------- */
+  function fillRange(input){
+    var min = parseFloat(input.min), max = parseFloat(input.max), v = parseFloat(input.value);
+    input.style.setProperty("--fill", ((v - min) / (max - min) * 100) + "%");
+  }
+
+  elAge.addEventListener("input", function(){
+    state.age = parseInt(elAge.value, 10) || 28;
+    elAgeOut.textContent = state.age + " 歲";
+    fillRange(elAge);
+    render();
+  });
+  elH.addEventListener("input", function(){
+    var v = parseFloat(elH.value);
+    state.height = isFinite(v) ? v : 0;
+    render();
+  });
+  elW.addEventListener("input", function(){
+    var v = parseFloat(elW.value);
+    state.weight = isFinite(v) ? v : 0;
+    render();
+  });
+  elAct.addEventListener("change", function(){
+    state.activity = parseFloat(elAct.value);
+    render();
+  });
+
+  /* ---------- calc + render ---------- */
+  var eaten = 0;
+
+  function render(){
+    var h = state.height, w = state.weight, a = state.age;
+
+    /* 資料不足時保持佔位 */
+    if(h < 100 || h > 230 || w < 25 || w > 300 || !a){
+      elTarget.textContent = "—";
+      elBMR.textContent = "—";
+      elTDEE.textContent = "—";
+      elBMI.textContent = "—";
+      elTag.textContent = "—";
+      elTag.style.cssText = "background:#eef3ef;color:#85988f";
+      return;
+    }
+
+    var bmr = 10 * w + 6.25 * h - 5 * a + (state.sex === "male" ? 5 : -161);
+    var tdee = bmr * state.activity;
+    var target = Math.round(tdee * (1 + state.goal) / 10) * 10;
+
+    elTarget.textContent = target.toLocaleString("en-US");
+    elBMR.textContent = Math.round(bmr).toLocaleString("en-US");
+    elTDEE.textContent = Math.round(tdee).toLocaleString("en-US");
+
+    elNote.innerHTML = state.goal < 0
+      ? "較 TDEE 少 <b>" + Math.abs(target - Math.round(tdee)) + " kcal</b>，約每週減 0.3–0.6 kg"
+      : state.goal > 0
+        ? "較 TDEE 多 <b>" + (target - Math.round(tdee)) + " kcal</b>，配合重訓增肌"
+        : "維持目前體重所需的每日熱量";
+
+    /* 營養素 */
+    var protein = Math.round(w * 1.8);
+    var fatCal = target * 0.27;
+    var fat = Math.round(fatCal / 9);
+    var carbCal = Math.max(target - protein * 4 - fatCal, 0);
+    var carb = Math.round(carbCal / 4);
+
+    var pCal = protein * 4, fCal = fat * 9, cCal = carb * 4, sum = pCal + cCal + fCal || 1;
+
+    $("pG").textContent = protein;
+    $("cG").textContent = carb;
+    $("fG").textContent = fat;
+    $("pPct").textContent = Math.round(pCal / sum * 100) + "%";
+    $("cPct").textContent = Math.round(cCal / sum * 100) + "%";
+    $("fPct").textContent = Math.round(fCal / sum * 100) + "%";
+    $("pBar").style.width = (pCal / sum * 100) + "%";
+    $("cBar").style.width = (cCal / sum * 100) + "%";
+    $("fBar").style.width = (fCal / sum * 100) + "%";
+
+    /* BMI */
+    var bmi = w / Math.pow(h / 100, 2);
+    elBMI.textContent = bmi.toFixed(1);
+
+    var tag, bg, fg;
+    if(bmi < 18.5){ tag = "偏瘦"; bg = "#e8f2fa"; fg = "#2b6f9e"; }
+    else if(bmi < 23){ tag = "正常"; bg = "#e7f6f0"; fg = "#0b7d5e"; }
+    else if(bmi < 25){ tag = "過重"; bg = "#fdf2e2"; fg = "#a86b10"; }
+    else { tag = "肥胖"; bg = "#fdeceb"; fg = "#b8433b"; }
+    elTag.textContent = tag;
+    elTag.style.cssText = "background:" + bg + ";color:" + fg;
+
+    var pos = Math.min(Math.max((bmi - 15) / (35 - 15) * 100, 0), 100);
+    elMarker.style.left = pos + "%";
+
+    window.__kcalTarget = target;
+    updateFoodTotals(target);
+  }
+
+  /* ---------- food data ---------- */
+  var FOODS = [
+    { n:"白飯（一碗）",        k:230, e:"🍚" },
+    { n:"叉燒飯（一碟）",      k:650, e:"🍖" },
+    { n:"雲吞麵（一碗）",      k:420, e:"🍜" },
+    { n:"魚蛋粉（一碗）",      k:380, e:"🍲" },
+    { n:"菠蘿包（一個）",      k:310, e:"🥯" },
+    { n:"蛋撻（一個）",        k:250, e:"🥧" },
+    { n:"燒賣（四粒）",        k:210, e:"🥟" },
+    { n:"即食麵（一包）",      k:450, e:"🍥" },
+    { n:"雞蛋（一隻）",        k:75,  e:"🥚" },
+    { n:"雞胸肉（100 g）",     k:165, e:"🍗" },
+    { n:"三文魚（100 g）",     k:208, e:"🐟" },
+    { n:"香蕉（一隻）",        k:105, e:"🍌" },
+    { n:"蘋果（一個）",        k:80,  e:"🍎" },
+    { n:"沙律（無醬）",        k:120, e:"🥗" },
+    { n:"奶茶（走甜）",        k:130, e:"🧋" },
+    { n:"珍珠奶茶（全糖）",    k:450, e:"🧋" },
+    { n:"可樂（一罐）",        k:140, e:"🥤" },
+    { n:"啤酒（一罐）",        k:150, e:"🍺" },
+    { n:"巨無霸（一個）",      k:550, e:"🍔" },
+    { n:"薯條（中份）",        k:340, e:"🍟" }
+  ];
+  var qty = {};   /* name -> count */
+
+  var elFoods = $("foods"), elSearch = $("foodSearch"),
+      elEaten = $("eaten"), elRemain = $("remain");
+
+  function foodNode(f, idx){
+    var q = qty[f.n] || 0;
+    var wrap = document.createElement("div");
+    wrap.className = "food";
+    wrap.innerHTML =
+      '<div class="e">' + f.e + '</div>' +
+      '<div class="meta"><div class="nm">' + f.n + '</div><div class="kc">' + f.k + ' kcal / 份</div></div>' +
+      '<div class="qty">' +
+        '<button type="button" data-i="' + idx + '" data-d="-1" aria-label="減少">−</button>' +
+        '<span class="n' + (q ? "" : " zero") + '">' + q + '</span>' +
+        '<button type="button" data-i="' + idx + '" data-d="1" aria-label="增加">＋</button>' +
+      '</div>';
+    return wrap;
+  }
+
+  function renderFoods(){
+    var kw = (elSearch.value || "").trim();
+    var list = FOODS.map(function(f, i){ return { f:f, i:i }; });
+    if(kw){
+      list = list.filter(function(o){ return o.f.n.indexOf(kw) !== -1; });
+    }
+    elFoods.innerHTML = "";
+    if(!list.length){
+      elFoods.innerHTML = '<div style="grid-column:1/-1;color:#85988f;font-size:13px;padding:8px 2px;">搵唔到相關食物，試下其他關鍵字。</div>';
+      return;
+    }
+    list.forEach(function(o){ elFoods.appendChild(foodNode(o.f, o.i)); });
+  }
+
+  elFoods.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-i]");
+    if(!btn) return;
+    var idx = parseInt(btn.getAttribute("data-i"), 10);
+    var d = parseInt(btn.getAttribute("data-d"), 10);
+    var f = FOODS[idx];
+    var next = (qty[f.n] || 0) + d;
+    if(next <= 0){ delete qty[f.n]; } else { qty[f.n] = next; }
+
+    /* 就地更新，避免整頁重繪 */
+    var card = btn.closest(".food");
+    var span = card.querySelector(".n");
+    var v = qty[f.n] || 0;
+    span.textContent = v;
+    span.className = "n" + (v ? "" : " zero");
+    updateFoodTotals(window.__kcalTarget);
+  });
+
+  elSearch.addEventListener("input", renderFoods);
+
+  $("resetBtn").addEventListener("click", function(){
+    qty = {};
+    renderFoods();
+    updateFoodTotals(window.__kcalTarget);
+  });
+
+  function updateFoodTotals(target){
+    var total = 0;
+    Object.keys(qty).forEach(function(name){
+      var f = FOODS.filter(function(x){ return x.n === name; })[0];
+      if(f) total += f.k * qty[name];
+    });
+    eaten = total;
+    elEaten.textContent = total.toLocaleString("en-US");
+    if(!target){ elRemain.textContent = "仲可以食 —"; return; }
+    var left = target - total;
+    elRemain.textContent = left >= 0
+      ? "仲可以食 " + left.toLocaleString("en-US") + " kcal"
+      : "超出 " + Math.abs(left).toLocaleString("en-US") + " kcal";
+    elRemain.style.color = left >= 0 ? "#4b635a" : "#e05c53";
+  }
+
+  /* ---------- init ---------- */
+  fillRange(elAge);
+  elAgeOut.textContent = state.age + " 歲";
+  renderFoods();
+  render();
+})();
+</script>
+</body>
+</html>
