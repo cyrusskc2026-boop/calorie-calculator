@@ -228,6 +228,57 @@
   .food .qty .n.zero{color:#c3d2ca;font-weight:400;}
   .empty{grid-column:1/-1;color:var(--ink-3);font-size:13px;padding:8px 2px;}
 
+  /* ---------- health guide ---------- */
+  .health{margin-top:20px;}
+  .health-lead{margin:0 0 4px;font-size:14px;color:var(--ink-2);max-width:760px;}
+  .nums{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+  .num-chip{
+    display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);
+    border-radius:999px;padding:6px 13px 6px 10px;font-size:12px;color:var(--ink-2);background:#fff;
+  }
+  .num-chip b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;}
+  .num-chip svg{width:14px;height:14px;stroke:var(--brand-d);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+
+  .tabs{display:flex;gap:8px;margin:20px 0 16px;flex-wrap:wrap;}
+  .tabs button{
+    display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;
+    border:1px solid var(--line);background:#fff;font-family:inherit;font-size:13px;
+    color:var(--ink-2);cursor:pointer;transition:all .18s;
+  }
+  .tabs button:hover{border-color:#bfe0d2;color:var(--ink);}
+  .tabs button[aria-selected="true"]{
+    background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;
+    box-shadow:0 6px 16px -8px rgba(15,157,118,.7);
+  }
+  .tabs svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  @media (max-width:520px){
+    .tabs{gap:6px;}
+    .tabs button{padding:8px 11px;font-size:12.5px;gap:5px;}
+    .tabs svg{width:13px;height:13px;}
+    .rec{padding:14px;}
+  }
+
+  .recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+  .rec{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fcfefc;transition:border-color .15s, box-shadow .15s;}
+  .rec:hover{border-color:#c9e4d8;box-shadow:0 8px 20px -16px rgba(19,42,34,.35);}
+  .rec .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--brand-l);color:var(--brand-d);margin-bottom:10px;}
+  .rec .ic svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .rec h3{font-size:14px;margin:0 0 5px;font-weight:600;}
+  .rec p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.7;}
+
+  .week{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;}
+  .week h4{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px;font-weight:500;}
+  .week-row{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+  @media (max-width:600px){ .week-row{grid-template-columns:repeat(4,1fr);} }
+  .day{border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;background:#fcfefc;}
+  .day .d{font-size:10.5px;color:var(--ink-3);letter-spacing:.04em;}
+  .day .a{font-size:11.5px;font-weight:600;margin-top:2px;}
+  .day.s{background:#e7f6f0;border-color:#cfece0;color:#0b7d5e;}
+  .day.c{background:#fdf2e2;border-color:#f6e2c0;color:#a86b10;}
+  .day.a2{background:#eef4fb;border-color:#dbe6f5;color:#35618f;}
+  .day.r{background:#f5f7f6;color:var(--ink-3);}
+
   .foot{margin-top:26px;font-size:12px;color:var(--ink-3);line-height:1.75;}
   .foot b{color:var(--ink-2);font-weight:600;}
   .reset{
@@ -362,6 +413,15 @@
 
     </div>
   </div>
+
+  <!-- ===== 视图：健康建议 ===== -->
+  <section class="card health">
+    <h2 id="healthTitle">Health guide</h2>
+    <p class="health-lead" id="healthLead"></p>
+    <div class="nums" id="nums"></div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="tabPanel" role="tabpanel"></div>
+  </section>
 
   <!-- ===== 视图：食物记录 ===== -->
   <section class="card food-section">
@@ -556,12 +616,147 @@
     { id:"fries",    k:340, e:"🍟", en:"French fries (medium)",       hant:"薯條（中份）",        hans:"薯条（中份）",        ja:"フライドポテト（M）" }
   ];
 
+  /* =====================================================
+     2b. 圖標
+     ===================================================== */
+  var ICONS = {
+    dumbbell: '<path d="M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10"/>',
+    run: '<circle cx="15" cy="4.6" r="1.7"/><path d="M8.5 20.5l3-5.2-1.8-2 1.4-3.8 3.4 2 1.4 2.8 2.6 1"/><path d="M11.7 9.5 9 11.8l-2 .4"/>',
+    heart: '<path d="M12 20.2s-7.3-4.5-7.3-9.3A4.3 4.3 0 0 1 12 8.2a4.3 4.3 0 0 1 7.3 2.7c0 4.8-7.3 9.3-7.3 9.3z"/><path d="M8.2 12.6h2.3l1-2 1.6 3.6 1-1.6h1.9"/>',
+    steps: '<path d="M3 13.5h3.4l2-5 3 10 2-5H21"/>',
+    flame: '<path d="M12 3c3.2 4.2 5.2 6 5.2 9a5.2 5.2 0 0 1-10.4 0c0-3 2-4.8 5.2-9z"/>',
+    egg: '<path d="M12 3.2c3.6 0 6 4.9 6 8.8a6 6 0 0 1-12 0c0-3.9 2.4-8.8 6-8.8z"/>',
+    leaf: '<path d="M20 4c0 9-5.5 14-14 14"/><path d="M20 4C10 4 4 9 4 16"/>',
+    drop: '<path d="M12 3.5s6 6.6 6 10.2a6 6 0 0 1-12 0C6 10.1 12 3.5 12 3.5z"/>',
+    moon: '<path d="M20 14.6A8.2 8.2 0 0 1 9.4 4 8.2 8.2 0 1 0 20 14.6z"/>',
+    scale: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 14.5a4 4 0 0 1 8 0"/><path d="M12 10.6v1.8"/>',
+    check: '<path d="M5 12.6l4.5 4.4L19 7"/>',
+    apple: '<path d="M12 8.2c2-2 5-1.4 6 .6 1.2 2.4-.6 7-3 9-1.2.9-2 .9-3 .3-.9.6-1.8.6-3-.3-2.4-2-4.2-6.6-3-9 1-2 4-2.6 6-.6z"/><path d="M12 8.2V5.4"/>'
+  };
+
+  /* =====================================================
+     2c. 健康建議文案
+     ===================================================== */
+  var H = {
+    "en": {
+      healthTitle: "Health guide",
+      healthIntro: "",
+      leadCut: "You're eating below your TDEE. Keep the strength work so you lose fat rather than muscle, and let walking cover the extra burn.",
+      leadMaintain: "You're at maintenance. The aim is consistency — lift, put protein first, keep the routine repeatable.",
+      leadGain: "You're in a surplus. Progressive overload plus enough protein is what turns the extra calories into muscle.",
+      tabTrain: "Training", tabDiet: "Nutrition", tabLife: "Lifestyle",
+      planTitle: "A sample week",
+      days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      aStrength: "Strength", aCardio: "Cardio", aActive: "Active", aRest: "Rest",
+      trainCards: [
+        { t: "Strength training", d: "{strength} sessions a week · 45–60 min, big compound lifts first" },
+        { t: "Cardio", d: "{cardio} sessions a week · 30 min at a pace where you can still talk" },
+        { t: "Daily steps", d: "About {steps} steps a day — energy burned without spiking appetite" }
+      ],
+      dietCards: [
+        { t: "Calories", d: "{kcal} kcal a day · protein at every meal, carbs around training" },
+        { t: "Protein", d: "{protein} g a day · about 1.8 g per kg, across 3–4 meals" },
+        { t: "Fibre & water", d: "{fiber} g fibre and {water} L of water · vegetables at two meals or more" }
+      ],
+      lifeCards: [
+        { t: "Sleep", d: "7–9 hours. Short sleep raises hunger and slows recovery" },
+        { t: "Weigh-in", d: "Same time, 1–2 times a week — read the trend, not one day" },
+        { t: "Log honestly", d: "Two weeks of logging beats guessing; most people under-count by 20–30%" }
+      ],
+      chipProtein: "Protein", chipFiber: "Fibre", chipWater: "Water", chipSteps: "Steps"
+    },
+
+    "zh-Hant": {
+      healthTitle: "健康建議",
+      healthIntro: "",
+      leadCut: "你而家食得少過 TDEE。保留重訓，令你減脂而唔係減肌；額外消耗交畀步行就夠。",
+      leadMaintain: "你處於維持水平。重點係持續：照樣練、蛋白質行先、節奏要跟得到。",
+      leadGain: "你有熱量盈餘。漸進超負荷加足夠蛋白質，先會將多出嘅熱量變成肌肉。",
+      tabTrain: "運動建議", tabDiet: "飲食建議", tabLife: "生活習慣",
+      planTitle: "一週安排示例",
+      days: ["一", "二", "三", "四", "五", "六", "日"],
+      aStrength: "重訓", aCardio: "帶氧", aActive: "活動", aRest: "休息",
+      trainCards: [
+        { t: "重量訓練", d: "每週 {strength} 次 · 45–60 分鐘，先做複合動作" },
+        { t: "帶氧運動", d: "每週 {cardio} 次 · 30 分鐘，強度係「仲講到嘢」" },
+        { t: "每日步數", d: "每日約 {steps} 步 — 唔會特別肚餓嘅消耗方式" }
+      ],
+      dietCards: [
+        { t: "熱量", d: "每日 {kcal} kcal · 每餐有蛋白質，碳水放訓練前後" },
+        { t: "蛋白質", d: "每日 {protein} g · 約每公斤體重 1.8 g，分 3–4 餐" },
+        { t: "纖維與水", d: "纖維 {fiber} g、水 {water} L · 最少兩餐有蔬菜" }
+      ],
+      lifeCards: [
+        { t: "睡眠", d: "7–9 小時。瞓得少會令飢餓感上升、恢復變慢" },
+        { t: "磅重", d: "固定時間，每週 1–2 次 — 睇趨勢，唔好睇單日" },
+        { t: "誠實記錄", d: "連續記兩星期勝過靠估；大部分人會低估食量 20–30%" }
+      ],
+      chipProtein: "蛋白質", chipFiber: "纖維", chipWater: "飲水", chipSteps: "步數"
+    },
+
+    "zh-Hans": {
+      healthTitle: "健康建议",
+      healthIntro: "",
+      leadCut: "你现在吃得比 TDEE 少。保留力量训练，让减掉的是脂肪而不是肌肉；额外消耗交给走路就够。",
+      leadMaintain: "你处在维持水平。重点是持续：照常训练、蛋白质优先、节奏要跟得上。",
+      leadGain: "你有热量盈余。渐进超负荷加足够蛋白质，才会把多出的热量变成肌肉。",
+      tabTrain: "运动建议", tabDiet: "饮食建议", tabLife: "生活习惯",
+      planTitle: "一周安排示例",
+      days: ["一", "二", "三", "四", "五", "六", "日"],
+      aStrength: "力量", aCardio: "有氧", aActive: "活动", aRest: "休息",
+      trainCards: [
+        { t: "力量训练", d: "每周 {strength} 次 · 45–60 分钟，先做复合动作" },
+        { t: "有氧运动", d: "每周 {cardio} 次 · 30 分钟，强度以“还能说话”为准" },
+        { t: "每日步数", d: "每天约 {steps} 步 — 不容易增加食欲的消耗方式" }
+      ],
+      dietCards: [
+        { t: "热量", d: "每天 {kcal} kcal · 每餐有蛋白质，碳水放在训练前后" },
+        { t: "蛋白质", d: "每天 {protein} g · 约每公斤体重 1.8 g，分 3–4 餐" },
+        { t: "纤维与水", d: "纤维 {fiber} g、水 {water} L · 至少两餐有蔬菜" }
+      ],
+      lifeCards: [
+        { t: "睡眠", d: "7–9 小时。睡不够会让饥饿感上升、恢复变慢" },
+        { t: "称重", d: "固定时间，每周 1–2 次 — 看趋势，不看单日" },
+        { t: "诚实记录", d: "连续记录两周胜过靠猜；大多数人会低估食量 20–30%" }
+      ],
+      chipProtein: "蛋白质", chipFiber: "纤维", chipWater: "饮水", chipSteps: "步数"
+    },
+
+    "ja": {
+      healthTitle: "健康ガイド",
+      healthIntro: "",
+      leadCut: "TDEE を下回っています。筋トレを続けて筋肉を守り、有酸素は歩行で足すのが続けやすい方法です。",
+      leadMaintain: "維持カロリーです。大切なのは継続。筋トレ、たんぱく質優先、無理のないルーティン。",
+      leadGain: "カロリーオーバーです。漸進的過負荷と十分なたんぱく質で筋肉に変えていきます。",
+      tabTrain: "運動", tabDiet: "食事", tabLife: "生活",
+      planTitle: "1週間の例",
+      days: ["月", "火", "水", "木", "金", "土", "日"],
+      aStrength: "筋トレ", aCardio: "有酸素", aActive: "活動", aRest: "休み",
+      trainCards: [
+        { t: "筋力トレーニング", d: "週 {strength} 回 · 45〜60分、複合種目から" },
+        { t: "有酸素運動", d: "週 {cardio} 回 · 30分、会話できるくらいの強度" },
+        { t: "歩数", d: "1日 {steps} 歩ほど — 食欲が増えにくい消費" }
+      ],
+      dietCards: [
+        { t: "カロリー", d: "1日 {kcal} kcal · 毎食たんぱく質、糖質はトレ前後に" },
+        { t: "たんぱく質", d: "1日 {protein} g · 体重1kgあたり1.8g、3〜4食に分けて" },
+        { t: "食物繊維と水分", d: "食物繊維 {fiber} g・水分 {water} L · 野菜を1日2食以上" }
+      ],
+      lifeCards: [
+        { t: "睡眠", d: "7〜9時間。睡眠不足は食欲を増やし回復を遅らせます" },
+        { t: "体重測定", d: "同じ時間に週1〜2回。1日の数字ではなく傾向を見る" },
+        { t: "記録する", d: "2週間つけてみる。多くの人は20〜30%少なく見積もっています" }
+      ],
+      chipProtein: "たんぱく質", chipFiber: "食物繊維", chipWater: "水分", chipSteps: "歩数"
+    }
+  };
+
   var FAMILY = { "en":"en", "zh-Hant":"hant", "zh-Hans":"hans", "ja":"ja" };
 
   /* =====================================================
      3. 狀態
      ===================================================== */
-  var state = { lang:"en", sex:"male", age:28, height:170, weight:65, activity:1.375, goal:0 };
+  var state = { lang:"en", sex:"male", age:28, height:170, weight:65, activity:1.375, goal:0, tab:"train" };
 
   try{
     var saved = localStorage.getItem("cc_lang");
@@ -587,7 +782,9 @@
       elBMR = $("bmr"), elTDEE = $("tdee"), elNote = $("goalNote"),
       elBMI = $("bmiVal"), elTag = $("bmiTag"), elMarker = $("bmiMarker"),
       elFoods = $("foods"), elSearch = $("foodSearch"),
-      elEaten = $("eaten"), elRemain = $("remain"), elLang = $("lang");
+      elEaten = $("eaten"), elRemain = $("remain"), elLang = $("lang"),
+      elHealthTitle = $("healthTitle"), elLead = $("healthLead"),
+      elNums = $("nums"), elTabs = $("tabs"), elPanel = $("tabPanel");
 
   /* =====================================================
      5. 語言套用
@@ -679,6 +876,8 @@
       elBMI.textContent = "—";
       elTag.textContent = "—";
       elTag.style.cssText = "background:#eef3ef;color:#85988f";
+      targetKcal = 0;
+      renderHealth();
       return;
     }
 
@@ -732,7 +931,116 @@
     elMarker.style.left = pos + "%";
 
     updateFoodTotals();
+    renderHealth();
   }
+
+  /* =====================================================
+     7b. 健康建議
+     ===================================================== */
+  function h(key){
+    var pack = H[state.lang] || H.en;
+    var v = pack[key];
+    return (v === undefined) ? H.en[key] : v;
+  }
+  function svgIcon(name){
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + '</svg>';
+  }
+  function fillVars(str, vars){
+    return str.replace(/\{(\w+)\}/g, function(m, k){
+      return (vars[k] === undefined) ? m : vars[k];
+    });
+  }
+
+  var GOAL_CFG = {
+    "cut":      { strength:3, cardio:3, steps:10000, plan:["S","C","S","C","S","C","R"] },
+    "maintain": { strength:3, cardio:2, steps:8000,  plan:["S","C","S","A","S","A","R"] },
+    "gain":     { strength:4, cardio:1, steps:8000,  plan:["S","C","S","S","S","A","R"] }
+  };
+
+  var TAB_ICON = { train:"dumbbell", diet:"apple", life:"moon" };
+  var CARD_ICON = {
+    train: ["dumbbell", "heart", "steps"],
+    diet:  ["flame", "egg", "leaf"],
+    life:  ["moon", "scale", "check"]
+  };
+
+  function renderHealth(){
+    elHealthTitle.textContent = h("healthTitle");
+
+    var goalKey = state.goal < 0 ? "cut" : state.goal > 0 ? "gain" : "maintain";
+    var cfg = GOAL_CFG[goalKey];
+
+    elLead.textContent = h("lead" + goalKey.charAt(0).toUpperCase() + goalKey.slice(1));
+
+    /* 指標 */
+    var w = state.weight, valid = targetKcal > 0 && w >= 25;
+    var protein = valid ? Math.round(w * 1.8) : 0;
+    var fiber = valid ? Math.round(targetKcal * 14 / 1000) : 0;
+    var water = valid ? (w * 0.035).toFixed(1) : 0;
+
+    var chips = [
+      { ic:"egg",   label:h("chipProtein"), val: valid ? protein + " g" : "—" },
+      { ic:"leaf",  label:h("chipFiber"),   val: valid ? fiber + " g" : "—" },
+      { ic:"drop",  label:h("chipWater"),   val: valid ? water + " L" : "—" },
+      { ic:"steps", label:h("chipSteps"),   val: num(cfg.steps) }
+    ];
+    elNums.innerHTML = chips.map(function(c){
+      return '<span class="num-chip">' + svgIcon(c.ic) + c.label + " <b>" + c.val + "</b></span>";
+    }).join("");
+
+    /* 分頁 */
+    ["train", "diet", "life"].forEach(function(k){
+      var b = elTabs.querySelector('[data-tab="' + k + '"]');
+      if(b){
+        b.setAttribute("aria-selected", state.tab === k ? "true" : "false");
+      }else{
+        b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("role", "tab");
+        b.setAttribute("data-tab", k);
+        elTabs.appendChild(b);
+      }
+      b.innerHTML = svgIcon(TAB_ICON[k]) + "<span>" + h("tab" + k.charAt(0).toUpperCase() + k.slice(1)) + "</span>";
+    });
+
+    /* 內容 */
+    var vars = {
+      kcal: num(targetKcal),
+      protein: protein,
+      fiber: fiber,
+      water: water,
+      strength: cfg.strength,
+      cardio: cfg.cardio,
+      steps: num(cfg.steps)
+    };
+    var cards = h(state.tab + "Cards") || [];
+    var html = '<div class="recs">' + cards.map(function(c, i){
+      return '<article class="rec">' +
+        '<div class="ic">' + svgIcon(CARD_ICON[state.tab][i] || "check") + '</div>' +
+        '<h3>' + fillVars(c.t, vars) + '</h3>' +
+        '<p>' + fillVars(c.d, vars) + '</p>' +
+      '</article>';
+    }).join("") + '</div>';
+
+    if(state.tab === "train"){
+      var label = { S:h("aStrength"), C:h("aCardio"), A:h("aActive"), R:h("aRest") };
+      var cls = { S:"s", C:"c", A:"a2", R:"r" };
+      var days = h("days");
+      html += '<div class="week"><h4>' + h("planTitle") + '</h4><div class="week-row">' +
+        cfg.plan.map(function(k, i){
+          return '<div class="day ' + cls[k] + '"><div class="d">' + days[i] + '</div><div class="a">' + label[k] + '</div></div>';
+        }).join("") + '</div></div>';
+    }
+
+    elPanel.innerHTML = html;
+  }
+
+  elTabs.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-tab]");
+    if(!btn) return;
+    state.tab = btn.getAttribute("data-tab");
+    renderHealth();
+  });
 
   /* =====================================================
      8. 食物記錄
