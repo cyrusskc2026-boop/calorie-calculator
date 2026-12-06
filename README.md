@@ -1,69 +1,69 @@
-# 卡路里計算機 · Calorie Calculator
+# Calorie Calculator
 
-一個單頁、零依賴的卡路里計算網站：輸入年齡、身高、體重、活動量與目標，即時計出每日所需熱量、BMR、TDEE、BMI 與三大營養素，並可快速記錄當日食物熱量。
+A single-page, zero-dependency calorie calculator. Enter age, height, weight, activity level and goal to get a daily calorie target, BMR, TDEE, BMI and macro split — then log what you eat today.
 
-網址：<https://cyrusskc2026-boop.github.io/calorie-calculator/>
+Live: <https://cyrusskc2026-boop.github.io/calorie-calculator/>
 
-## 多語言
+## Languages
 
-介面支援 4 種語言，右上角可切換，選擇會記在 `localStorage`：
+The UI ships in 4 languages. Switch with the control in the top-right corner; the choice is remembered in `localStorage`.
 
-| 語言 | 代碼 |
+| Language | Code |
 | --- | --- |
-| English（預設） | `en` |
-| 繁體中文 | `zh-Hant` |
-| 简体中文 | `zh-Hans` |
-| 日本語 | `ja` |
+| English (default) | `en` |
+| Traditional Chinese | `zh-Hant` |
+| Simplified Chinese | `zh-Hans` |
+| Japanese | `ja` |
 
-所有文案、活動量選項、BMI 分级、食物名稱與搜尋都跟隨語言切換，搜尋時四種語言的名稱都可以命中。
+Every label, activity option, BMI category, food name and placeholder follows the selected language, and search matches food names in all four languages.
 
-## 功能
+## Features
 
-- **BMR**：Mifflin-St Jeor 公式（男女分別計算）
-- **TDEE**：BMR × 活動系數（久坐 1.2 至 極高 1.9）
-- **目標熱量**：減脂 −18% / 維持 / 增肌 +12%
-- **BMI**：採用亞洲標準（<18.5 偏瘦、18.5–22.9 正常、23–24.9 過重、≥25 肥胖），附刻度條
-- **營養素分配**：蛋白質 1.8 g/kg 體重、脂肪佔 27% 熱量、其餘歸碳水
-- **食物記錄**：20 種常見港式食物／飲品，可加減份數、即時加總並對比目標（可搜尋、可清除）
-- **健康建議區**：
-  - 四個由身體數據推算的指標膠囊（蛋白質、纖維、飲水量、每日步數）
-  - 三個分頁（運動建議／飲食建議／生活習慣），內容隨「減脂／維持／增肌」自動改變
-  - 訓練分頁附一週安排示例（重訓／帶氧／活動／休息），次數與步數亦按目標調整
-  - 全部為內嵌 SVG 圖標，不載入任何圖檔
-- 響應式版面，手機／桌面通用；即時計算，無需按鈕提交
+- **BMR** — Mifflin-St Jeor equation, calculated separately for men and women
+- **TDEE** — BMR × activity factor (1.2 sedentary to 1.9 very high)
+- **Calorie target** — fat loss −18%, maintenance, muscle gain +12%
+- **BMI** — Asian cut-offs (<18.5 underweight, 18.5–22.9 normal, 23–24.9 overweight, ≥25 obese) with a colour scale
+- **Macros** — protein at 1.8 g per kg of body weight, fat at 27% of calories, the rest to carbohydrate
+- **Food log** — 20 common Hong Kong foods and drinks; add or remove servings, totals update instantly against the target, searchable and clearable
+- **Health guide**
+  - Four derived metric chips: protein, fibre, water, daily steps
+  - Three tabs (Training / Nutrition / Lifestyle) whose content adapts to the lose / maintain / gain goal
+  - The Training tab includes a sample week split (strength / cardio / active / rest), with session counts and step targets set by goal
+  - All icons are inline SVG — no image files are loaded
+- Responsive layout for mobile and desktop; everything recalculates live, with no submit button
 
-## 使用
+## Usage
 
-直接用瀏覽器打開 `index.html` 即可，無需安裝、無需伺服器。
+Open `index.html` in a browser. No install, no server needed.
 
-本機起一個靜態伺服器（可選）：
+Optional local static server:
 
 ```bash
 python3 -m http.server 8000
-# 然後開 http://localhost:8000
+# then open http://localhost:8000
 ```
 
-## 檔案結構
+## Project structure
 
 ```
 calorie-calculator/
-├── index.html    # 全部 HTML / CSS / JS 都內嵌在這一個檔案
+├── index.html    # all HTML / CSS / JS inlined in this one file
 ├── README.md
 └── .gitignore
 ```
 
-## 計算公式
+## Formulae
 
 ```
-BMR(男) = 10 × 體重(kg) + 6.25 × 身高(cm) − 5 × 年齡 + 5
-BMR(女) = 10 × 體重(kg) + 6.25 × 身高(cm) − 5 × 年齡 − 161
-TDEE    = BMR × 活動系數
-目標熱量 = TDEE × (1 + 目標調整)
+BMR (male)   = 10 × weight(kg) + 6.25 × height(cm) − 5 × age + 5
+BMR (female) = 10 × weight(kg) + 6.25 × height(cm) − 5 × age − 161
+TDEE         = BMR × activity factor
+Target       = TDEE × (1 + goal adjustment)
 ```
 
-## 免責聲明
+## Disclaimer
 
-以上為統計估算值，未考慮體脂率、疾病、藥物與個別代謝差異；食物熱量為常見份量的參考值。實際飲食需要請諮詢醫生或註冊營養師。
+These figures are statistical estimates. They ignore body-fat percentage, medical conditions, medication and individual metabolic differences, and the food values are typical serving references. Consult a doctor or a registered dietitian for advice that fits you.
 
 ## License
 
