@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-HK">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>卡路里計算機 · Calorie Calculator</title>
-<meta name="description" content="輸入年齡、身高、體重與活動量，即時計算每日所需卡路里、BMR、TDEE、BMI 及三大營養素建議，並快速記錄食物熱量。" />
+<title>Calorie Calculator</title>
+<meta name="description" content="Work out your BMR, TDEE, daily calorie target, BMI and macros. English / 繁體中文 / 简体中文 / 日本語." />
 <link rel="preconnect" href="https://miaoda.feishu.cn" />
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+HK:wght@300;400;500;700&display=swap" />
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+HK:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" />
 <style>
   :root{
     --bg:#f6f8f4;
@@ -18,8 +18,6 @@
     --brand:#0f9d76;
     --brand-d:#0b7d5e;
     --brand-l:#e7f6f0;
-    --amber:#ef9b23;
-    --amber-l:#fdf2e2;
     --rose:#e05c53;
     --rose-l:#fdeceb;
     --radius:20px;
@@ -28,7 +26,7 @@
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
-    font-family:"Noto Sans HK","PingFang HK","PingFang TC","Microsoft JhengHei","Helvetica Neue",Arial,sans-serif;
+    font-family:"Noto Sans HK","Noto Sans SC","Noto Sans JP","PingFang HK","PingFang TC","Microsoft JhengHei","Hiragino Sans",Arial,sans-serif;
     background:
       radial-gradient(900px 500px at 8% -8%, #dff3ea 0%, transparent 60%),
       radial-gradient(700px 420px at 100% 0%, #fdf0dc 0%, transparent 55%),
@@ -41,19 +39,36 @@
   .wrap{max-width:1120px;margin:0 auto;padding:0 20px;}
 
   /* ---------- header ---------- */
-  header{padding:44px 0 28px;}
+  header{padding:40px 0 28px;}
+  .head-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
   .kicker{
     display:inline-flex;align-items:center;gap:8px;
     font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
     color:var(--brand-d);background:var(--brand-l);
     padding:6px 14px;border-radius:999px;border:1px solid #cfece0;
   }
+  .lang{
+    position:relative;display:inline-flex;align-items:center;
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:0 12px 0 10px;box-shadow:0 1px 2px rgba(19,42,34,.05);
+    transition:border-color .15s;
+  }
+  .lang:hover{border-color:#bfe0d2;}
+  .lang svg{width:15px;height:15px;flex:none;stroke:var(--ink-2);fill:none;stroke-width:1.7;}
+  .lang select{
+    appearance:none;border:0;background:transparent;font-family:inherit;font-size:13px;
+    font-weight:500;color:var(--ink);padding:9px 20px 9px 7px;cursor:pointer;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234b635a' stroke-width='2.6' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat:no-repeat;background-position:right center;
+  }
+  .lang select:focus{outline:none;}
+
   h1{
-    font-size:clamp(30px,5vw,46px);line-height:1.15;margin:16px 0 10px;
+    font-size:clamp(30px,5vw,46px);line-height:1.16;margin:16px 0 10px;
     letter-spacing:-.02em;font-weight:700;
   }
   h1 em{font-style:normal;color:var(--brand);}
-  .lede{color:var(--ink-2);font-size:15px;max-width:620px;margin:0;}
+  .lede{color:var(--ink-2);font-size:15px;max-width:640px;margin:0;}
 
   /* ---------- layout ---------- */
   .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start;margin-top:28px;}
@@ -100,14 +115,14 @@
     box-shadow:0 1px 3px rgba(19,42,34,.1), 0 0 0 1px rgba(15,157,118,.18);
   }
 
-  select{
+  select#activity{
     width:100%;padding:13px 16px;border:1px solid var(--line);border-radius:14px;
     font-size:14px;font-family:inherit;color:var(--ink);background:#fbfdfb;cursor:pointer;
     appearance:none;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234b635a' stroke-width='2.5' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>");
     background-repeat:no-repeat;background-position:right 16px center;
   }
-  select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgba(15,157,118,.12);}
+  select#activity:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgba(15,157,118,.12);}
 
   input[type=range]{
     width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;
@@ -134,13 +149,13 @@
   }
   .result-hero h2{color:rgba(255,255,255,.7);}
   .result-hero h2::after{background:rgba(255,255,255,.22);}
-  .big{display:flex;align-items:flex-end;gap:10px;}
+  .big{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;}
   .big .num{
     font-size:clamp(48px,9vw,64px);font-weight:700;line-height:.95;letter-spacing:-.03em;
     font-variant-numeric:tabular-nums;
   }
   .big .u{font-size:14px;padding-bottom:10px;color:rgba(255,255,255,.8);}
-  .hero-sub{margin:6px 0 20px;font-size:13.5px;color:rgba(255,255,255,.82);}
+  .hero-sub{margin:8px 0 20px;font-size:13.5px;color:rgba(255,255,255,.82);}
   .hero-sub b{color:#fff;}
 
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;}
@@ -151,7 +166,7 @@
 
   /* BMI */
   .bmi{margin-top:6px;}
-  .bmi-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .bmi-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px;}
   .bmi-head .t{font-size:13px;color:var(--ink-2);}
   .bmi-head .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;}
   .badge{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;margin-left:8px;}
@@ -211,8 +226,9 @@
   .food .qty button:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-l);}
   .food .qty .n{min-width:18px;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;}
   .food .qty .n.zero{color:#c3d2ca;font-weight:400;}
+  .empty{grid-column:1/-1;color:var(--ink-3);font-size:13px;padding:8px 2px;}
 
-  .foot{margin-top:26px;font-size:12px;color:var(--ink-3);line-height:1.7;}
+  .foot{margin-top:26px;font-size:12px;color:var(--ink-3);line-height:1.75;}
   .foot b{color:var(--ink-2);font-weight:600;}
   .reset{
     margin-top:14px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:#fff;
@@ -225,32 +241,43 @@
 <div class="wrap">
 
   <header>
-    <div class="kicker">Calorie Calculator</div>
-    <h1>你每日應該食<em>幾多卡路里</em>？</h1>
-    <p class="lede">用 Mifflin-St Jeor 公式計出你的基礎代謝（BMR）與每日總消耗（TDEE），再按目標推算熱量與三大營養素，順手記低今日食咗啲乜。</p>
+    <div class="head-top">
+      <div class="kicker" data-i18n="kicker">Calorie Calculator</div>
+      <div class="lang">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>
+        <select id="lang" aria-label="Language">
+          <option value="en">English</option>
+          <option value="zh-Hant">繁體中文</option>
+          <option value="zh-Hans">简体中文</option>
+          <option value="ja">日本語</option>
+        </select>
+      </div>
+    </div>
+    <h1 data-i18n-html="h1">How many <em>calories</em> should you eat?</h1>
+    <p class="lede" data-i18n="lede">Work out your basal metabolism (BMR) and total daily burn (TDEE) with the Mifflin-St Jeor equation, then get a calorie target and macro split for your goal — and log what you eat today.</p>
   </header>
 
   <div class="grid">
 
-    <!-- ===== 左：輸入 ===== -->
+    <!-- ===== 视图：输入 ===== -->
     <section class="card">
-      <h2>你的資料</h2>
+      <h2 data-i18n="detailsTitle">Your details</h2>
 
       <div class="field">
-        <div class="label"><span>性別</span></div>
+        <div class="label"><span data-i18n="sexLabel">Sex</span></div>
         <div class="seg" id="sexSeg">
-          <button type="button" data-sex="male" aria-pressed="true">男</button>
-          <button type="button" data-sex="female" aria-pressed="false">女</button>
+          <button type="button" data-sex="male" aria-pressed="true" data-i18n="male">Male</button>
+          <button type="button" data-sex="female" aria-pressed="false" data-i18n="female">Female</button>
         </div>
       </div>
 
       <div class="field">
-        <div class="label"><span>年齡</span><b id="ageOut">28 歲</b></div>
-        <input type="range" id="age" min="15" max="90" step="1" value="28" />
+        <div class="label"><span data-i18n="ageLabel">Age</span><b id="ageOut">28 yrs</b></div>
+        <input type="range" id="age" min="15" max="90" step="1" value="28" aria-label="Age" />
       </div>
 
       <div class="field">
-        <div class="label"><span>身高</span></div>
+        <div class="label"><span data-i18n="heightLabel">Height</span></div>
         <div class="unit">
           <input type="number" id="height" value="170" min="120" max="220" step="1" inputmode="decimal" />
           <span>cm</span>
@@ -258,7 +285,7 @@
       </div>
 
       <div class="field">
-        <div class="label"><span>體重</span></div>
+        <div class="label"><span data-i18n="weightLabel">Weight</span></div>
         <div class="unit">
           <input type="number" id="weight" value="65" min="30" max="250" step="0.1" inputmode="decimal" />
           <span>kg</span>
@@ -266,48 +293,48 @@
       </div>
 
       <div class="field">
-        <div class="label"><span>日常活動量</span></div>
+        <div class="label"><span data-i18n="activityLabel">Activity level</span></div>
         <select id="activity">
-          <option value="1.2">久坐 · 幾乎不運動（辦公室）</option>
-          <option value="1.375" selected>輕度 · 每週運動 1–3 次</option>
-          <option value="1.55">中度 · 每週運動 3–5 次</option>
-          <option value="1.725">高度 · 每週運動 6–7 次</option>
-          <option value="1.9">極高 · 體力勞動／每日兩練</option>
+          <option value="1.2" data-i18n="act0">Sedentary · little or no exercise</option>
+          <option value="1.375" selected data-i18n="act1">Light · 1–3 workouts a week</option>
+          <option value="1.55" data-i18n="act2">Moderate · 3–5 workouts a week</option>
+          <option value="1.725" data-i18n="act3">High · 6–7 workouts a week</option>
+          <option value="1.9" data-i18n="act4">Very high · physical job / two sessions a day</option>
         </select>
       </div>
 
       <div class="field">
-        <div class="label"><span>目標</span></div>
+        <div class="label"><span data-i18n="goalLabel">Goal</span></div>
         <div class="seg" id="goalSeg">
-          <button type="button" data-goal="-0.18" aria-pressed="false">減脂</button>
-          <button type="button" data-goal="0" aria-pressed="true">維持</button>
-          <button type="button" data-goal="0.12" aria-pressed="false">增肌</button>
+          <button type="button" data-goal="-0.18" aria-pressed="false" data-i18n="goal0">Lose fat</button>
+          <button type="button" data-goal="0" aria-pressed="true" data-i18n="goal1">Maintain</button>
+          <button type="button" data-goal="0.12" aria-pressed="false" data-i18n="goal2">Build muscle</button>
         </div>
       </div>
     </section>
 
-    <!-- ===== 右：結果 ===== -->
+    <!-- ===== 视图：结果 ===== -->
     <div style="display:grid;gap:20px;">
 
       <section class="card result-hero">
-        <h2>每日建議攝取</h2>
+        <h2 data-i18n="targetTitle">Daily target</h2>
         <div class="big">
           <span class="num" id="target">—</span>
-          <span class="u">kcal / 日</span>
+          <span class="u" id="targetUnit">kcal / day</span>
         </div>
-        <p class="hero-sub" id="goalNote">維持目前體重所需熱量</p>
+        <p class="hero-sub" id="goalNote">Calories needed to keep your current weight</p>
 
         <dl class="stats">
-          <div class="stat"><dt>BMR 基礎代謝</dt><dd><span id="bmr">—</span><small>kcal</small></dd></div>
-          <div class="stat"><dt>TDEE 每日總消耗</dt><dd><span id="tdee">—</span><small>kcal</small></dd></div>
+          <div class="stat"><dt data-i18n="bmrName">BMR · basal metabolism</dt><dd><span id="bmr">—</span><small>kcal</small></dd></div>
+          <div class="stat"><dt data-i18n="tdeeName">TDEE · total daily burn</dt><dd><span id="tdee">—</span><small>kcal</small></dd></div>
         </dl>
       </section>
 
       <section class="card">
-        <h2>身體質量指數</h2>
+        <h2 data-i18n="bmiTitle">Body mass index</h2>
         <div class="bmi">
           <div class="bmi-head">
-            <span class="t">BMI（亞洲標準）</span>
+            <span class="t" data-i18n="bmiLabel">BMI (Asian scale)</span>
             <span><span class="v" id="bmiVal">—</span><span class="badge" id="bmiTag">—</span></span>
           </div>
           <div class="scale"><div class="marker" id="bmiMarker" style="left:50%"></div></div>
@@ -318,17 +345,17 @@
       </section>
 
       <section class="card">
-        <h2>三大營養素</h2>
+        <h2 data-i18n="macroTitle">Macronutrients</h2>
         <div class="macro">
-          <div class="macro-top"><span class="n">蛋白質</span><span class="g"><span id="pG">—</span> g<span id="pPct"></span></span></div>
+          <div class="macro-top"><span class="n" data-i18n="protein">Protein</span><span class="g"><span id="pG">—</span> g<span id="pPct"></span></span></div>
           <div class="bar"><i class="p" id="pBar" style="width:0"></i></div>
         </div>
         <div class="macro">
-          <div class="macro-top"><span class="n">碳水化合物</span><span class="g"><span id="cG">—</span> g<span id="cPct"></span></span></div>
+          <div class="macro-top"><span class="n" data-i18n="carbs">Carbohydrate</span><span class="g"><span id="cG">—</span> g<span id="cPct"></span></span></div>
           <div class="bar"><i class="c" id="cBar" style="width:0"></i></div>
         </div>
         <div class="macro">
-          <div class="macro-top"><span class="n">脂肪</span><span class="g"><span id="fG">—</span> g<span id="fPct"></span></span></div>
+          <div class="macro-top"><span class="n" data-i18n="fat">Fat</span><span class="g"><span id="fG">—</span> g<span id="fPct"></span></span></div>
           <div class="bar"><i class="f" id="fBar" style="width:0"></i></div>
         </div>
       </section>
@@ -336,28 +363,24 @@
     </div>
   </div>
 
-  <!-- ===== 食物記錄 ===== -->
+  <!-- ===== 视图：食物记录 ===== -->
   <section class="card food-section">
     <div class="food-head">
-      <h2>今日食物記錄</h2>
+      <h2 data-i18n="foodTitle">Today's food log</h2>
       <div class="food-total">
         <span class="v" id="eaten">0</span>
-        <span class="l">kcal 已攝取</span>
-        <span class="rest" id="remain">仲可以食 —</span>
+        <span class="l" data-i18n="eatenUnit">kcal eaten</span>
+        <span class="rest" id="remain">—</span>
       </div>
     </div>
 
-    <input class="search" id="foodSearch" type="search" placeholder="搜尋食物，例如：飯、奶茶、雞蛋…" />
+    <input class="search" id="foodSearch" type="search" data-i18n-ph="searchPh" placeholder="Search food, e.g. rice, milk tea, egg…" />
 
     <div class="foods" id="foods"></div>
 
-    <button class="reset" id="resetBtn" type="button">清除記錄</button>
+    <button class="reset" id="resetBtn" type="button" data-i18n="resetBtn">Clear log</button>
 
-    <p class="foot">
-      <b>計算方法：</b>BMR 採用 Mifflin-St Jeor 公式；TDEE = BMR × 活動系數。減脂以 TDEE −18%、增肌以 +12% 估算。
-      蛋白質按每公斤體重 1.8 g，脂肪佔總熱量 27%，其餘歸碳水化合物。<br />
-      <b>注意：</b>以上為統計估算值，未考慮體脂率、疾病與藥物影響，食物熱量為常見份量參考值。實際需要請諮詢醫生或註冊營養師。
-    </p>
+    <p class="foot" data-i18n-html="foot"></p>
   </section>
 
 </div>
@@ -366,18 +389,242 @@
 (function(){
   "use strict";
 
-  /* ---------- state ---------- */
-  var state = { sex: "male", age: 28, height: 170, weight: 65, activity: 1.375, goal: 0 };
+  /* =====================================================
+     1. 翻譯字典
+     ===================================================== */
+  var T = {
+    "en": {
+      title: "Calorie Calculator · BMR, TDEE, BMI & Macros",
+      kicker: "Calorie Calculator",
+      h1: "How many <em>calories</em> should you eat?",
+      lede: "Work out your basal metabolism (BMR) and total daily burn (TDEE) with the Mifflin-St Jeor equation, then get a calorie target and macro split for your goal — and log what you eat today.",
+      detailsTitle: "Your details",
+      sexLabel: "Sex", male: "Male", female: "Female",
+      ageLabel: "Age", ageUnit: "{n} yrs",
+      heightLabel: "Height", weightLabel: "Weight",
+      activityLabel: "Activity level",
+      act0: "Sedentary · little or no exercise",
+      act1: "Light · 1–3 workouts a week",
+      act2: "Moderate · 3–5 workouts a week",
+      act3: "High · 6–7 workouts a week",
+      act4: "Very high · physical job / two sessions a day",
+      goalLabel: "Goal",
+      goal0: "Lose fat", goal1: "Maintain", goal2: "Build muscle",
+      targetTitle: "Daily target", targetUnit: "kcal / day",
+      bmrName: "BMR · basal metabolism", tdeeName: "TDEE · total daily burn",
+      noteMaintain: "Calories needed to keep your current weight",
+      noteLose: "<b>{n} kcal</b> below your TDEE — roughly 0.3–0.6 kg a week",
+      noteGain: "<b>{n} kcal</b> above your TDEE — pair it with strength training",
+      bmiTitle: "Body mass index", bmiLabel: "BMI (Asian scale)",
+      bmiUnder: "Underweight", bmiNormal: "Normal", bmiOver: "Overweight", bmiObese: "Obese",
+      macroTitle: "Macronutrients", protein: "Protein", carbs: "Carbohydrate", fat: "Fat",
+      foodTitle: "Today's food log", eatenUnit: "kcal eaten",
+      left: "{n} kcal left", over: "{n} kcal over",
+      searchPh: "Search food, e.g. rice, milk tea, egg…",
+      noResult: "No matching food — try another keyword.",
+      perServing: "kcal / serving",
+      resetBtn: "Clear log",
+      foot: "<b>Method:</b> BMR uses the Mifflin-St Jeor equation; TDEE = BMR × activity factor. Fat loss is estimated at −18% of TDEE and muscle gain at +12%. Protein is set at 1.8 g per kg of body weight, fat at 27% of total calories, and the remainder goes to carbohydrate.<br /><b>Note:</b> these are statistical estimates that ignore body-fat percentage, medical conditions and medication, and food calories are typical serving references. Consult a doctor or a registered dietitian for your actual needs."
+    },
+
+    "zh-Hant": {
+      title: "卡路里計算機 · BMR、TDEE、BMI 與營養素",
+      kicker: "卡路里計算機",
+      h1: "你每日應該食<em>幾多卡路里</em>？",
+      lede: "用 Mifflin-St Jeor 公式計出你的基礎代謝（BMR）與每日總消耗（TDEE），再按目標推算熱量與三大營養素，順手記低今日食咗啲乜。",
+      detailsTitle: "你的資料",
+      sexLabel: "性別", male: "男", female: "女",
+      ageLabel: "年齡", ageUnit: "{n} 歲",
+      heightLabel: "身高", weightLabel: "體重",
+      activityLabel: "日常活動量",
+      act0: "久坐 · 幾乎不運動（辦公室）",
+      act1: "輕度 · 每週運動 1–3 次",
+      act2: "中度 · 每週運動 3–5 次",
+      act3: "高度 · 每週運動 6–7 次",
+      act4: "極高 · 體力勞動／每日兩練",
+      goalLabel: "目標",
+      goal0: "減脂", goal1: "維持", goal2: "增肌",
+      targetTitle: "每日建議攝取", targetUnit: "kcal / 日",
+      bmrName: "BMR 基礎代謝", tdeeName: "TDEE 每日總消耗",
+      noteMaintain: "維持目前體重所需的每日熱量",
+      noteLose: "較 TDEE 少 <b>{n} kcal</b>，約每週減 0.3–0.6 kg",
+      noteGain: "較 TDEE 多 <b>{n} kcal</b>，配合重訓增肌",
+      bmiTitle: "身體質量指數", bmiLabel: "BMI（亞洲標準）",
+      bmiUnder: "偏瘦", bmiNormal: "正常", bmiOver: "過重", bmiObese: "肥胖",
+      macroTitle: "三大營養素", protein: "蛋白質", carbs: "碳水化合物", fat: "脂肪",
+      foodTitle: "今日食物記錄", eatenUnit: "kcal 已攝取",
+      left: "仲可以食 {n} kcal", over: "超出 {n} kcal",
+      searchPh: "搜尋食物，例如：飯、奶茶、雞蛋…",
+      noResult: "搵唔到相關食物，試下其他關鍵字。",
+      perServing: "kcal / 份",
+      resetBtn: "清除記錄",
+      foot: "<b>計算方法：</b>BMR 採用 Mifflin-St Jeor 公式；TDEE = BMR × 活動系數。減脂以 TDEE −18%、增肌以 +12% 估算。蛋白質按每公斤體重 1.8 g，脂肪佔總熱量 27%，其餘歸碳水化合物。<br /><b>注意：</b>以上為統計估算值，未考慮體脂率、疾病與藥物影響，食物熱量為常見份量參考值。實際需要請諮詢醫生或註冊營養師。"
+    },
+
+    "zh-Hans": {
+      title: "卡路里计算器 · BMR、TDEE、BMI 与营养素",
+      kicker: "卡路里计算器",
+      h1: "你每天应该吃<em>多少卡路里</em>？",
+      lede: "用 Mifflin-St Jeor 公式算出你的基础代谢（BMR）与每日总消耗（TDEE），再按目标推算热量与三大营养素，顺手记下今天吃了什么。",
+      detailsTitle: "你的资料",
+      sexLabel: "性别", male: "男", female: "女",
+      ageLabel: "年龄", ageUnit: "{n} 岁",
+      heightLabel: "身高", weightLabel: "体重",
+      activityLabel: "日常活动量",
+      act0: "久坐 · 几乎不运动（办公室）",
+      act1: "轻度 · 每周运动 1–3 次",
+      act2: "中度 · 每周运动 3–5 次",
+      act3: "高度 · 每周运动 6–7 次",
+      act4: "极高 · 体力劳动／每天两练",
+      goalLabel: "目标",
+      goal0: "减脂", goal1: "维持", goal2: "增肌",
+      targetTitle: "每日建议摄入", targetUnit: "kcal / 天",
+      bmrName: "BMR 基础代谢", tdeeName: "TDEE 每日总消耗",
+      noteMaintain: "维持目前体重所需的每日热量",
+      noteLose: "比 TDEE 少 <b>{n} kcal</b>，约每周减 0.3–0.6 kg",
+      noteGain: "比 TDEE 多 <b>{n} kcal</b>，配合力量训练增肌",
+      bmiTitle: "身体质量指数", bmiLabel: "BMI（亚洲标准）",
+      bmiUnder: "偏瘦", bmiNormal: "正常", bmiOver: "超重", bmiObese: "肥胖",
+      macroTitle: "三大营养素", protein: "蛋白质", carbs: "碳水化合物", fat: "脂肪",
+      foodTitle: "今日食物记录", eatenUnit: "kcal 已摄入",
+      left: "还能吃 {n} kcal", over: "超出 {n} kcal",
+      searchPh: "搜索食物，例如：米饭、奶茶、鸡蛋…",
+      noResult: "没有找到相关食物，换个关键词试试。",
+      perServing: "kcal / 份",
+      resetBtn: "清除记录",
+      foot: "<b>计算方法：</b>BMR 采用 Mifflin-St Jeor 公式；TDEE = BMR × 活动系数。减脂按 TDEE −18%、增肌按 +12% 估算。蛋白质按每公斤体重 1.8 g，脂肪占总热量 27%，其余归于碳水化合物。<br /><b>注意：</b>以上为统计估算值，未考虑体脂率、疾病与药物影响，食物热量为常见份量参考值。实际需要请咨询医生或注册营养师。"
+    },
+
+    "ja": {
+      title: "カロリー計算機 · BMR・TDEE・BMI・PFC",
+      kicker: "カロリー計算機",
+      h1: "1日に<em>何kcal</em>食べていい？",
+      lede: "Mifflin-St Jeor 式で基礎代謝（BMR）と1日の総消費カロリー（TDEE）を計算し、目標に合わせた摂取カロリーと PFC バランスを出します。今日食べたものも記録できます。",
+      detailsTitle: "あなたの情報",
+      sexLabel: "性別", male: "男性", female: "女性",
+      ageLabel: "年齢", ageUnit: "{n} 歳",
+      heightLabel: "身長", weightLabel: "体重",
+      activityLabel: "活動量",
+      act0: "ほぼ運動しない（デスクワーク）",
+      act1: "軽い · 週1〜3回の運動",
+      act2: "中程度 · 週3〜5回の運動",
+      act3: "高い · 週6〜7回の運動",
+      act4: "非常に高い · 肉体労働／1日2回",
+      goalLabel: "目標",
+      goal0: "減量", goal1: "維持", goal2: "増量",
+      targetTitle: "1日の目標", targetUnit: "kcal / 日",
+      bmrName: "BMR 基礎代謝", tdeeName: "TDEE 1日の総消費",
+      noteMaintain: "今の体重を維持するために必要なカロリー",
+      noteLose: "TDEE より <b>{n} kcal</b> 少なめ。週 0.3〜0.6 kg 減のペース",
+      noteGain: "<b>{n} kcal</b> 多め。筋トレと組み合わせて",
+      bmiTitle: "体格指数", bmiLabel: "BMI（アジア基準）",
+      bmiUnder: "やせ", bmiNormal: "標準", bmiOver: "過体重", bmiObese: "肥満",
+      macroTitle: "PFC バランス", protein: "たんぱく質", carbs: "炭水化物", fat: "脂質",
+      foodTitle: "今日の食事記録", eatenUnit: "kcal 摂取済み",
+      left: "あと {n} kcal", over: "{n} kcal オーバー",
+      searchPh: "食べ物を検索（例：ごはん、ミルクティー、卵）",
+      noResult: "該当する食べ物がありません。別のキーワードでお試しください。",
+      perServing: "kcal / 1人前",
+      resetBtn: "記録をクリア",
+      foot: "<b>計算方法：</b>BMR は Mifflin-St Jeor 式、TDEE = BMR × 活動係数。減量は TDEE −18%、増量は +12% で算出。たんぱく質は体重 1 kg あたり 1.8 g、脂質は総カロリーの 27%、残りを炭水化物としています。<br /><b>ご注意：</b>統計的な推定値であり、体脂肪率・疾患・服薬は考慮していません。食品のカロリーは一般的な 1 人前の目安です。実際の必要量は医師や管理栄養士にご相談ください。"
+    }
+  };
+
+  /* =====================================================
+     2. 食物資料（多語）
+     ===================================================== */
+  var FOODS = [
+    { id:"rice",     k:230, e:"🍚", en:"White rice (1 bowl)",          hant:"白飯（一碗）",        hans:"白米饭（一碗）",      ja:"白ごはん（茶碗1杯）" },
+    { id:"bbqpork",  k:650, e:"🍖", en:"BBQ pork rice (1 plate)",     hant:"叉燒飯（一碟）",      hans:"叉烧饭（一碟）",      ja:"チャーシュー丼（1人前）" },
+    { id:"wonton",   k:420, e:"🍜", en:"Wonton noodles (1 bowl)",     hant:"雲吞麵（一碗）",      hans:"云吞面（一碗）",      ja:"ワンタン麺（1杯）" },
+    { id:"fishball", k:380, e:"🍲", en:"Fish ball noodle soup",       hant:"魚蛋粉（一碗）",      hans:"鱼蛋粉（一碗）",      ja:"フィッシュボール麺（1杯）" },
+    { id:"pinebun",  k:310, e:"🥯", en:"Pineapple bun",               hant:"菠蘿包（一個）",      hans:"菠萝包（一个）",      ja:"パイナップルパン（1個）" },
+    { id:"eggtart",  k:250, e:"🥧", en:"Egg tart",                    hant:"蛋撻（一個）",        hans:"蛋挞（一个）",        ja:"エッグタルト（1個）" },
+    { id:"siumai",   k:210, e:"🥟", en:"Siu mai (4 pcs)",             hant:"燒賣（四粒）",        hans:"烧卖（四只）",        ja:"シュウマイ（4個）" },
+    { id:"instant",  k:450, e:"🍥", en:"Instant noodles (1 pack)",    hant:"即食麵（一包）",      hans:"方便面（一包）",      ja:"インスタント麺（1袋）" },
+    { id:"egg",      k:75,  e:"🥚", en:"Egg (1)",                     hant:"雞蛋（一隻）",        hans:"鸡蛋（一个）",        ja:"卵（1個）" },
+    { id:"chicken",  k:165, e:"🍗", en:"Chicken breast (100 g)",       hant:"雞胸肉（100 g）",     hans:"鸡胸肉（100 g）",     ja:"鶏むね肉（100 g）" },
+    { id:"salmon",   k:208, e:"🐟", en:"Salmon (100 g)",              hant:"三文魚（100 g）",     hans:"三文鱼（100 g）",     ja:"サーモン（100 g）" },
+    { id:"banana",   k:105, e:"🍌", en:"Banana (1)",                  hant:"香蕉（一隻）",        hans:"香蕉（一根）",        ja:"バナナ（1本）" },
+    { id:"apple",    k:80,  e:"🍎", en:"Apple (1)",                   hant:"蘋果（一個）",        hans:"苹果（一个）",        ja:"りんご（1個）" },
+    { id:"salad",    k:120, e:"🥗", en:"Salad (no dressing)",         hant:"沙律（無醬）",        hans:"沙拉（不加酱）",      ja:"サラダ（ドレッシングなし）" },
+    { id:"milktea",  k:130, e:"🧋", en:"Milk tea (no sugar)",         hant:"奶茶（走甜）",        hans:"奶茶（不加糖）",      ja:"ミルクティー（無糖）" },
+    { id:"bubble",   k:450, e:"🧋", en:"Bubble milk tea (full sugar)",hant:"珍珠奶茶（全糖）",    hans:"珍珠奶茶（全糖）",    ja:"タピオカミルクティー（加糖）" },
+    { id:"cola",     k:140, e:"🥤", en:"Cola (1 can)",                hant:"可樂（一罐）",        hans:"可乐（一罐）",        ja:"コーラ（1缶）" },
+    { id:"beer",     k:150, e:"🍺", en:"Beer (1 can)",                hant:"啤酒（一罐）",        hans:"啤酒（一罐）",        ja:"ビール（1缶）" },
+    { id:"bigmac",   k:550, e:"🍔", en:"Big Mac",                     hant:"巨無霸（一個）",      hans:"巨无霸（一个）",      ja:"ビッグマック（1個）" },
+    { id:"fries",    k:340, e:"🍟", en:"French fries (medium)",       hant:"薯條（中份）",        hans:"薯条（中份）",        ja:"フライドポテト（M）" }
+  ];
+
+  var FAMILY = { "en":"en", "zh-Hant":"hant", "zh-Hans":"hans", "ja":"ja" };
+
+  /* =====================================================
+     3. 狀態
+     ===================================================== */
+  var state = { lang:"en", sex:"male", age:28, height:170, weight:65, activity:1.375, goal:0 };
+
+  try{
+    var saved = localStorage.getItem("cc_lang");
+    if(saved && T[saved]) state.lang = saved;
+  }catch(e){}
 
   var $ = function(id){ return document.getElementById(id); };
 
-  /* ---------- elements ---------- */
+  function t(key){
+    var pack = T[state.lang] || T.en;
+    var v = pack[key];
+    return (v === undefined) ? T.en[key] : v;
+  }
+  function fmt(str, n){ return str.replace("{n}", n); }
+  function num(n){ return n.toLocaleString("en-US"); }
+
+  /* =====================================================
+     4. 元素
+     ===================================================== */
   var elAge = $("age"), elAgeOut = $("ageOut"),
       elH = $("height"), elW = $("weight"), elAct = $("activity"),
-      elTarget = $("target"), elBMR = $("bmr"), elTDEE = $("tdee"), elNote = $("goalNote"),
-      elBMI = $("bmiVal"), elTag = $("bmiTag"), elMarker = $("bmiMarker");
+      elTarget = $("target"), elTargetUnit = $("targetUnit"),
+      elBMR = $("bmr"), elTDEE = $("tdee"), elNote = $("goalNote"),
+      elBMI = $("bmiVal"), elTag = $("bmiTag"), elMarker = $("bmiMarker"),
+      elFoods = $("foods"), elSearch = $("foodSearch"),
+      elEaten = $("eaten"), elRemain = $("remain"), elLang = $("lang");
 
-  /* ---------- sex / goal segmented ---------- */
+  /* =====================================================
+     5. 語言套用
+     ===================================================== */
+  function applyLang(){
+    var lang = state.lang;
+    document.documentElement.setAttribute("lang",
+      lang === "zh-Hant" ? "zh-Hant" : lang === "zh-Hans" ? "zh-Hans" : lang);
+    document.title = t("title");
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function(el){
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-html]"), function(el){
+      el.innerHTML = t(el.getAttribute("data-i18n-html"));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-ph]"), function(el){
+      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+    });
+
+    elTargetUnit.textContent = t("targetUnit");
+    elAgeOut.textContent = fmt(t("ageUnit"), state.age);
+
+    elLang.value = lang;
+    renderFoods();
+    render();
+  }
+
+  /* =====================================================
+     6. 事件
+     ===================================================== */
+  elLang.addEventListener("change", function(){
+    state.lang = elLang.value;
+    try{ localStorage.setItem("cc_lang", state.lang); }catch(e){}
+    applyLang();
+  });
+
   function bindSeg(root, attr, onPick){
     root.addEventListener("click", function(e){
       var btn = e.target.closest("button");
@@ -391,7 +638,6 @@
   bindSeg($("sexSeg"), "data-sex", function(v){ state.sex = v; render(); });
   bindSeg($("goalSeg"), "data-goal", function(v){ state.goal = parseFloat(v); render(); });
 
-  /* ---------- inputs ---------- */
   function fillRange(input){
     var min = parseFloat(input.min), max = parseFloat(input.max), v = parseFloat(input.value);
     input.style.setProperty("--fill", ((v - min) / (max - min) * 100) + "%");
@@ -399,7 +645,7 @@
 
   elAge.addEventListener("input", function(){
     state.age = parseInt(elAge.value, 10) || 28;
-    elAgeOut.textContent = state.age + " 歲";
+    elAgeOut.textContent = fmt(t("ageUnit"), state.age);
     fillRange(elAge);
     render();
   });
@@ -418,13 +664,14 @@
     render();
   });
 
-  /* ---------- calc + render ---------- */
-  var eaten = 0;
+  /* =====================================================
+     7. 計算
+     ===================================================== */
+  var targetKcal = 0;
 
   function render(){
     var h = state.height, w = state.weight, a = state.age;
 
-    /* 資料不足時保持佔位 */
     if(h < 100 || h > 230 || w < 25 || w > 300 || !a){
       elTarget.textContent = "—";
       elBMR.textContent = "—";
@@ -438,18 +685,20 @@
     var bmr = 10 * w + 6.25 * h - 5 * a + (state.sex === "male" ? 5 : -161);
     var tdee = bmr * state.activity;
     var target = Math.round(tdee * (1 + state.goal) / 10) * 10;
+    targetKcal = target;
 
-    elTarget.textContent = target.toLocaleString("en-US");
-    elBMR.textContent = Math.round(bmr).toLocaleString("en-US");
-    elTDEE.textContent = Math.round(tdee).toLocaleString("en-US");
+    elTarget.textContent = num(target);
+    elBMR.textContent = num(Math.round(bmr));
+    elTDEE.textContent = num(Math.round(tdee));
 
-    elNote.innerHTML = state.goal < 0
-      ? "較 TDEE 少 <b>" + Math.abs(target - Math.round(tdee)) + " kcal</b>，約每週減 0.3–0.6 kg"
-      : state.goal > 0
-        ? "較 TDEE 多 <b>" + (target - Math.round(tdee)) + " kcal</b>，配合重訓增肌"
-        : "維持目前體重所需的每日熱量";
+    if(state.goal < 0){
+      elNote.innerHTML = fmt(t("noteLose"), num(Math.abs(target - Math.round(tdee))));
+    }else if(state.goal > 0){
+      elNote.innerHTML = fmt(t("noteGain"), num(target - Math.round(tdee)));
+    }else{
+      elNote.innerHTML = t("noteMaintain");
+    }
 
-    /* 營養素 */
     var protein = Math.round(w * 1.8);
     var fatCal = target * 0.27;
     var fat = Math.round(fatCal / 9);
@@ -468,98 +717,84 @@
     $("cBar").style.width = (cCal / sum * 100) + "%";
     $("fBar").style.width = (fCal / sum * 100) + "%";
 
-    /* BMI */
     var bmi = w / Math.pow(h / 100, 2);
     elBMI.textContent = bmi.toFixed(1);
 
-    var tag, bg, fg;
-    if(bmi < 18.5){ tag = "偏瘦"; bg = "#e8f2fa"; fg = "#2b6f9e"; }
-    else if(bmi < 23){ tag = "正常"; bg = "#e7f6f0"; fg = "#0b7d5e"; }
-    else if(bmi < 25){ tag = "過重"; bg = "#fdf2e2"; fg = "#a86b10"; }
-    else { tag = "肥胖"; bg = "#fdeceb"; fg = "#b8433b"; }
-    elTag.textContent = tag;
+    var key, bg, fg;
+    if(bmi < 18.5){ key = "bmiUnder"; bg = "#e8f2fa"; fg = "#2b6f9e"; }
+    else if(bmi < 23){ key = "bmiNormal"; bg = "#e7f6f0"; fg = "#0b7d5e"; }
+    else if(bmi < 25){ key = "bmiOver"; bg = "#fdf2e2"; fg = "#a86b10"; }
+    else { key = "bmiObese"; bg = "#fdeceb"; fg = "#b8433b"; }
+    elTag.textContent = t(key);
     elTag.style.cssText = "background:" + bg + ";color:" + fg;
 
     var pos = Math.min(Math.max((bmi - 15) / (35 - 15) * 100, 0), 100);
     elMarker.style.left = pos + "%";
 
-    window.__kcalTarget = target;
-    updateFoodTotals(target);
+    updateFoodTotals();
   }
 
-  /* ---------- food data ---------- */
-  var FOODS = [
-    { n:"白飯（一碗）",        k:230, e:"🍚" },
-    { n:"叉燒飯（一碟）",      k:650, e:"🍖" },
-    { n:"雲吞麵（一碗）",      k:420, e:"🍜" },
-    { n:"魚蛋粉（一碗）",      k:380, e:"🍲" },
-    { n:"菠蘿包（一個）",      k:310, e:"🥯" },
-    { n:"蛋撻（一個）",        k:250, e:"🥧" },
-    { n:"燒賣（四粒）",        k:210, e:"🥟" },
-    { n:"即食麵（一包）",      k:450, e:"🍥" },
-    { n:"雞蛋（一隻）",        k:75,  e:"🥚" },
-    { n:"雞胸肉（100 g）",     k:165, e:"🍗" },
-    { n:"三文魚（100 g）",     k:208, e:"🐟" },
-    { n:"香蕉（一隻）",        k:105, e:"🍌" },
-    { n:"蘋果（一個）",        k:80,  e:"🍎" },
-    { n:"沙律（無醬）",        k:120, e:"🥗" },
-    { n:"奶茶（走甜）",        k:130, e:"🧋" },
-    { n:"珍珠奶茶（全糖）",    k:450, e:"🧋" },
-    { n:"可樂（一罐）",        k:140, e:"🥤" },
-    { n:"啤酒（一罐）",        k:150, e:"🍺" },
-    { n:"巨無霸（一個）",      k:550, e:"🍔" },
-    { n:"薯條（中份）",        k:340, e:"🍟" }
-  ];
-  var qty = {};   /* name -> count */
+  /* =====================================================
+     8. 食物記錄
+     ===================================================== */
+  var qty = {};
 
-  var elFoods = $("foods"), elSearch = $("foodSearch"),
-      elEaten = $("eaten"), elRemain = $("remain");
+  function foodName(f){
+    return f[FAMILY[state.lang]] || f.en;
+  }
 
-  function foodNode(f, idx){
-    var q = qty[f.n] || 0;
+  function foodNode(f){
+    var q = qty[f.id] || 0;
     var wrap = document.createElement("div");
     wrap.className = "food";
+    wrap.setAttribute("data-id", f.id);
     wrap.innerHTML =
       '<div class="e">' + f.e + '</div>' +
-      '<div class="meta"><div class="nm">' + f.n + '</div><div class="kc">' + f.k + ' kcal / 份</div></div>' +
+      '<div class="meta"><div class="nm"></div><div class="kc">' + f.k + " " + t("perServing") + '</div></div>' +
       '<div class="qty">' +
-        '<button type="button" data-i="' + idx + '" data-d="-1" aria-label="減少">−</button>' +
+        '<button type="button" data-d="-1" aria-label="minus">−</button>' +
         '<span class="n' + (q ? "" : " zero") + '">' + q + '</span>' +
-        '<button type="button" data-i="' + idx + '" data-d="1" aria-label="增加">＋</button>' +
+        '<button type="button" data-d="1" aria-label="plus">＋</button>' +
       '</div>';
+    wrap.querySelector(".nm").textContent = foodName(f);
     return wrap;
   }
 
   function renderFoods(){
-    var kw = (elSearch.value || "").trim();
-    var list = FOODS.map(function(f, i){ return { f:f, i:i }; });
+    var kw = (elSearch.value || "").trim().toLowerCase();
+    var list = FOODS;
     if(kw){
-      list = list.filter(function(o){ return o.f.n.indexOf(kw) !== -1; });
+      list = FOODS.filter(function(f){
+        return [f.en, f.hant, f.hans, f.ja].some(function(n){
+          return n.toLowerCase().indexOf(kw) !== -1;
+        });
+      });
     }
     elFoods.innerHTML = "";
     if(!list.length){
-      elFoods.innerHTML = '<div style="grid-column:1/-1;color:#85988f;font-size:13px;padding:8px 2px;">搵唔到相關食物，試下其他關鍵字。</div>';
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = t("noResult");
+      elFoods.appendChild(empty);
       return;
     }
-    list.forEach(function(o){ elFoods.appendChild(foodNode(o.f, o.i)); });
+    list.forEach(function(f){ elFoods.appendChild(foodNode(f)); });
   }
 
   elFoods.addEventListener("click", function(e){
-    var btn = e.target.closest("button[data-i]");
+    var btn = e.target.closest("button[data-d]");
     if(!btn) return;
-    var idx = parseInt(btn.getAttribute("data-i"), 10);
-    var d = parseInt(btn.getAttribute("data-d"), 10);
-    var f = FOODS[idx];
-    var next = (qty[f.n] || 0) + d;
-    if(next <= 0){ delete qty[f.n]; } else { qty[f.n] = next; }
-
-    /* 就地更新，避免整頁重繪 */
     var card = btn.closest(".food");
+    var id = card.getAttribute("data-id");
+    var d = parseInt(btn.getAttribute("data-d"), 10);
+    var next = (qty[id] || 0) + d;
+    if(next <= 0){ delete qty[id]; } else { qty[id] = next; }
+
     var span = card.querySelector(".n");
-    var v = qty[f.n] || 0;
+    var v = qty[id] || 0;
     span.textContent = v;
     span.className = "n" + (v ? "" : " zero");
-    updateFoodTotals(window.__kcalTarget);
+    updateFoodTotals();
   });
 
   elSearch.addEventListener("input", renderFoods);
@@ -567,30 +802,27 @@
   $("resetBtn").addEventListener("click", function(){
     qty = {};
     renderFoods();
-    updateFoodTotals(window.__kcalTarget);
+    updateFoodTotals();
   });
 
-  function updateFoodTotals(target){
+  function updateFoodTotals(){
     var total = 0;
-    Object.keys(qty).forEach(function(name){
-      var f = FOODS.filter(function(x){ return x.n === name; })[0];
-      if(f) total += f.k * qty[name];
+    Object.keys(qty).forEach(function(id){
+      var f = FOODS.filter(function(x){ return x.id === id; })[0];
+      if(f) total += f.k * qty[id];
     });
-    eaten = total;
-    elEaten.textContent = total.toLocaleString("en-US");
-    if(!target){ elRemain.textContent = "仲可以食 —"; return; }
-    var left = target - total;
-    elRemain.textContent = left >= 0
-      ? "仲可以食 " + left.toLocaleString("en-US") + " kcal"
-      : "超出 " + Math.abs(left).toLocaleString("en-US") + " kcal";
+    elEaten.textContent = num(total);
+    if(!targetKcal){ elRemain.textContent = "—"; return; }
+    var left = targetKcal - total;
+    elRemain.textContent = left >= 0 ? fmt(t("left"), num(left)) : fmt(t("over"), num(Math.abs(left)));
     elRemain.style.color = left >= 0 ? "#4b635a" : "#e05c53";
   }
 
-  /* ---------- init ---------- */
+  /* =====================================================
+     9. 初始化
+     ===================================================== */
   fillRange(elAge);
-  elAgeOut.textContent = state.age + " 歲";
-  renderFoods();
-  render();
+  applyLang();
 })();
 </script>
 </body>
